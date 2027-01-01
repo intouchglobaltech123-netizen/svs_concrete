@@ -58,7 +58,7 @@ export function Hero({ playing }) {
       canvas.width = W * dpr
       canvas.height = H * dpr
       ctx.imageSmoothingQuality = 'high'
-      tall = W < 768 || W / H < 1
+      tall = W < 768 || W / H < 1.25
       lastKey = ''
     }
     resize()

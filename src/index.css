@@ -13,7 +13,7 @@
 }
 
 /* Side-by-side layout: wide and landscape screens only. */
-@custom-variant wide (@media (min-width: 768px) and (min-aspect-ratio: 1/1));
+@custom-variant wide (@media (min-width: 768px) and (min-aspect-ratio: 5/4));
 
 @layer base {
   html { scroll-padding-top: 76px; color-scheme: light; }
@@ -110,11 +110,11 @@
 .hero-copy h1 span { display: block; }
 html[lang='ta'] .hero-copy h1 { font-size: clamp(30px, 3.9vw, 72px); }
 .caption { position: absolute; inset: auto 0 0; padding-block: 140px clamp(32px, 7vh, 76px); color: #fff; opacity: 0; background: linear-gradient(to top, rgb(16 27 53 / 0.88), rgb(16 27 53 / 0.45) 50%, transparent); }
-@media (max-width: 767px), (max-aspect-ratio: 1/1) {
+@media (max-width: 767px), (max-aspect-ratio: 5/4) {
   .hero-shade { background: linear-gradient(to top, #101b35 51%, rgb(16 27 53 / 0.8) 56%, transparent 68%); }
   .caption { padding-right: 76px; }
-  .hero-copy h1 { font-size: clamp(38px, 9.2vw, 86px); }
-  html[lang='ta'] .hero-copy h1 { font-size: clamp(30px, 7.4vw, 70px); }
+  .hero-copy h1 { font-size: clamp(38px, min(9.2vw, 5.6svh), 86px); }
+  html[lang='ta'] .hero-copy h1 { font-size: clamp(30px, min(7.4vw, 4.8svh), 70px); }
 }
 
 /* Service cards slide over one another. */
