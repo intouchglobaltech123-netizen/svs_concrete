@@ -22,7 +22,7 @@
 
 @layer base {
   :root { --gutter: clamp(20px, 5vw, 60px); }
-  @media (min-width: 1024px) { :root { --gutter: max(min(100px + (100vw - 1024px) * 0.28, 15vw), (100vw - 1440px) / 2); } }
+  @media (min-width: 1024px) { :root { --gutter: max(100px, 6vw, (100vw - 1760px) / 2); } }
   /* Form fields stop clear of the menu; sections land at the top of the screen. */
   html { scroll-padding-top: 110px; color-scheme: light; }
   section[id] { scroll-margin-top: -110px; }
@@ -44,7 +44,7 @@
 }
 
 @layer components {
-  /* Side space: at least 100px on computers, and 15% of the screen on each side from about 1440px. */
+  /* Side space: 100px on computers, or 6% on very wide screens. */
   .wrap { width: 100%; margin-inline: auto; padding-inline: var(--gutter); }
   /* A section that fits one screen on computers. */
   .one-screen { padding-block: 104px 72px; }
@@ -135,8 +135,8 @@
 .nav-link { position: relative; display: flex; align-items: center; height: 42px; padding-inline: clamp(8px, 0.92vw, 17px); border-radius: 99px; color: rgb(255 255 255 / 0.86); transition: color 0.25s; }
 .nav-link:hover, .nav-link[aria-current] { color: #fff; }
 .nav-name { font-size: 10px; line-height: 1.45; white-space: nowrap; }
-@media (min-width: 1024px) and (max-width: 1399px) { .nav-name { display: none; } }
-@media (min-width: 1024px) and (max-width: 1699px) { html[lang='ta'] .nav-name { display: none; } }
+@media (min-width: 1024px) and (max-width: 1179px) { .nav-name { display: none; } }
+@media (min-width: 1024px) and (max-width: 1399px) { html[lang='ta'] .nav-name { display: none; } }
 @media (min-width: 1024px) and (max-width: 1239px) { .nav-bar { gap: 8px; padding-left: 14px; } .nav-link { padding-inline: 8px; font-size: 14px; } html[lang='ta'] .nav-link { padding-inline: 6px; font-size: 13px; } html[lang='ta'] .nav-quote { padding-inline: 14px; font-size: 14px; } }
 .nav-marker { position: absolute; left: 0; top: 0; height: 42px; border-radius: 99px; background: rgb(255 255 255 / 0.17); transition: transform 0.45s cubic-bezier(0.3, 0.8, 0.3, 1), width 0.45s cubic-bezier(0.3, 0.8, 0.3, 1); }
 .nav-lang { display: flex; padding: 3px; border-radius: 99px; background: rgb(255 255 255 / 0.12); }
@@ -187,22 +187,17 @@ html[lang='ta'] .hero-copy h1 { font-size: clamp(25px, 2.5vw, 48px); }
 }
 @media (max-width: 639px) { .scroll-cue { left: var(--gutter); transform: none; } }
 
-/* Gallery panels */
-.panels { display: flex; gap: 10px; margin-top: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
-.panel { position: relative; flex: none; width: 76vw; height: min(58vw, 46svh); overflow: hidden; border-radius: 24px; text-align: left; scroll-snap-align: start; }
-.panel-title { position: absolute; inset: auto 0 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 44px 20px 16px; font-size: 18px; font-weight: 600; background: linear-gradient(to top, rgb(10 17 34 / 0.85), transparent); }
-.panel-strip { display: none; }
-@media (min-width: 768px) {
-  .panels { gap: 10px; height: min(54svh, 520px); overflow: visible; margin-inline: 0; padding-inline: 0; }
-  .panel { flex: 1 1 0; width: auto; min-width: 0; height: 100%; transition: flex-grow 0.65s cubic-bezier(0.3, 0.8, 0.25, 1); }
-  .panel.is-active { flex-grow: 8.5; }
-  .panel img { transition: filter 0.5s; filter: brightness(0.62) saturate(0.8); }
-  .panel.is-active img { filter: none; }
-  .panel-title { opacity: 0; white-space: nowrap; font-size: 21px; transition: opacity 0.25s; }
-  .panel.is-active .panel-title { opacity: 1; transition: opacity 0.35s 0.3s; }
-  .panel-strip { position: absolute; left: 50%; bottom: 20px; display: block; writing-mode: vertical-rl; transform: translateX(-50%) rotate(180deg); font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 6px rgb(10 17 34 / 0.9); transition: opacity 0.2s; }
-  .panel.is-active .panel-strip { opacity: 0; }
-}
+/* Gallery: pictures on a curve */
+.turn { position: relative; height: calc(var(--card) / 0.84); margin-block: clamp(20px, 3.4svh, 38px) clamp(18px, 3svh, 32px); perspective: 1500px; touch-action: pan-y; cursor: grab; user-select: none; --card: 74vw; }
+.turn.is-dragging { cursor: grabbing; }
+.turn-card { position: absolute; left: 50%; top: 0; width: var(--card); height: 100%; margin-left: calc(var(--card) / -2); overflow: hidden; border-radius: 30px; cursor: inherit; box-shadow: 0 34px 50px -30px rgb(16 27 53 / 0.6); transition: transform 0.7s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.5s; will-change: transform; }
+.is-dragging .turn-card { transition: none; }
+.turn-card img { pointer-events: none; }
+.turn-card::after { content: ''; position: absolute; inset: 0; background: var(--color-sky); opacity: var(--shade, 0); transition: opacity 0.5s; }
+.turn-zoom { position: absolute; z-index: 1; right: 18px; bottom: 18px; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 99px; color: #fff; background: rgb(7 88 63 / 0.9); transition: opacity 0.3s; }
+.turn-card:focus-visible { outline-offset: -5px; }
+@media (min-width: 768px) { .turn { --card: min(56vw, 76svh); height: calc(var(--card) / 1.5); } }
+@media (min-width: 1200px) and (min-height: 900px) { .turn { --card: min(50vw, 84svh); } }
 @media (min-width: 1024px) {
   .one-screen { display: grid; align-content: center; min-height: 100svh; padding-block: clamp(84px, 11svh, 110px) clamp(28px, 5svh, 64px); }
 }
