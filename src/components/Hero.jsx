@@ -1,0 +1,216 @@
+import { useEffect, useRef } from 'react'
+import { Phone } from 'lucide-react'
+import { GoButton } from './GoButton'
+import { company } from '../data/company'
+import { drawFrame, film, loadFilm, nearestLoaded } from '../lib/film'
+import { reducedMotion, useLang } from '../lib/hooks'
+
+const ARRIVE_FPS = 17
+const LOOP_FPS = 18
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
+const ease = (a, b, v) => {
+  const x = clamp((v - a) / (b - a))
+  return x * x * (3 - 2 * x)
+}
+const keyed = (keys, u) => {
+  for (let i = 1; i < keys.length; i++) {
+    if (u <= keys[i][0]) {
+      const [a, va] = keys[i - 1]
+      const [b, vb] = keys[i]
+      return va + (vb - va) * ease(a, b, u)
+    }
+  }
+  return keys.at(-1)[1]
+}
+
+// Horizontal point of the picture (0-1280) to keep in view when the screen is narrower than the film.
+const FOCUS_WIDE = [[0, 1010], [0.25, 700], [0.5, 640], [1, 640]]
+const FOCUS_TALL = [[0, 910], [0.14, 960], [0.3, 760], [0.5, 560], [1, 560]]
+
+export function Hero({ playing }) {
+  const { t } = useLang()
+  const section = useRef(null)
+  const canvasRef = useRef(null)
+  const panel = useRef(null)
+  const mix = useRef(null)
+  const pour = useRef(null)
+  const playRef = useRef(playing)
+  playRef.current = playing
+
+  useEffect(() => {
+    loadFilm()
+    const canvas = canvasRef.current
+    const ctx = canvas.getContext('2d')
+    const still = reducedMotion()
+    let W, H, dpr, tall
+    let shown = 0 // smoothed scroll progress
+    let startedAt = 0
+    let loop = 0
+    let mode = 'arrive'
+    let lastKey = ''
+    let last = performance.now()
+    let raf
+
+    const resize = () => {
+      W = canvas.clientWidth
+      H = canvas.clientHeight
+      dpr = Math.min(window.devicePixelRatio || 1, 1.75)
+      canvas.width = W * dpr
+      canvas.height = H * dpr
+      ctx.imageSmoothingQuality = 'high'
+      tall = W < 768 || W / H < 1
+      lastKey = ''
+    }
+    resize()
+    const ro = new ResizeObserver(resize)
+    ro.observe(canvas)
+
+    const view = (u) => {
+      const cover = Math.max(W / (film.w - 6), H / (film.h - 6))
+      // At rest the picture is lifted so the headline sits on the dark ground below the lorry.
+      const rest = 1 - ease(0, 0.06, u)
+      let s = cover
+      if (tall) {
+        const part = Math.max((0.57 * H) / film.h, W / (film.w - 6))
+        s = cover + (part - cover) * rest
+      }
+      const vis = W / s
+      const x = clamp(keyed(tall ? FOCUS_TALL : FOCUS_WIDE, u) - vis / 2, 3, film.w - vis - 3)
+      const extra = film.h * s - H
+      const y = tall ? -3 * s - (extra - 6 * s) * (1 - rest) - H * 0.07 * rest : -3 * s - (extra - 6 * s) * 0.62 - H * 0.15 * rest
+      return { s, x: -x * s, y }
+    }
+    const paint = (frames, v) => {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ctx.fillStyle = '#101b35'
+      ctx.fillRect(0, 0, W, H)
+      for (const f of frames) {
+        if (f?.img) drawFrame(ctx, f, v.x, v.y, v.s)
+      }
+    }
+    const place = (u) => {
+      // The words leave first, then the shade, so the lorry is never behind half-faded text.
+      const words = ease(0, 0.045, u)
+      const shade = ease(0.05, 0.13, u)
+      if (panel.current) {
+        const [dark, copy] = panel.current.children
+        dark.style.opacity = 1 - shade
+        copy.style.opacity = 1 - words
+        copy.style.transform = `translateY(${-words * 50}px)`
+        copy.style.visibility = words === 1 ? 'hidden' : 'visible'
+      }
+      const fade = (el, a, b, c, d) => {
+        if (!el) return
+        const o = ease(a, b, u) * (1 - ease(c, d, u))
+        el.style.opacity = o
+        el.firstElementChild.style.transform = `translateY(${(1 - o) * 18}px)`
+      }
+      fade(mix.current, 0.14, 0.2, 0.38, 0.45)
+      fade(pour.current, 0.5, 0.57, 0.76, 0.84)
+    }
+
+    const tick = (now) => {
+      raf = requestAnimationFrame(tick)
+      const dt = Math.min(0.05, (now - last) / 1000)
+      last = now
+      const box = section.current.getBoundingClientRect()
+      if (box.bottom < 0) return
+      const range = box.height - H
+      const goal = still || range < 50 ? 0 : clamp(-box.top / range)
+      shown += (goal - shown) * (1 - Math.exp(-dt * 9))
+      if (Math.abs(goal - shown) < 0.0004) shown = goal
+
+      let frames
+      let key
+      if (!playRef.current && !still) {
+        frames = [film.plate]
+        key = `plate${Boolean(film.plate.img)}`
+      } else if (still) {
+        frames = [film.plate, film.arrive.at(-1)]
+        key = `still${Boolean(film.plate.img)}${Boolean(film.arrive.at(-1).img)}`
+      } else {
+        if (!startedAt) startedAt = now
+        const a = Math.floor(((now - startedAt) / 1000) * ARRIVE_FPS)
+        const moving = shown > 0.004
+        if (mode === 'arrive') {
+          if (a >= film.arrive.length || shown > 0.05) mode = 'loop'
+          else {
+            frames = [film.plate, film.arrive[a]]
+            key = `a${a}`
+          }
+        }
+        if (mode === 'loop') {
+          const before = Math.floor(loop)
+          loop += dt * LOOP_FPS * (moving ? 5 : 1)
+          const wrapped = Math.floor(loop / film.loop.length) > Math.floor(before / film.loop.length)
+          if (moving && (wrapped || shown > 0.05)) mode = 'scroll'
+          else {
+            const i = Math.floor(loop) % film.loop.length
+            frames = [film.plate, film.arrive.at(-1), film.loop[i]]
+            key = `l${i}`
+          }
+        }
+        if (mode === 'scroll') {
+          if (shown <= 0.002) {
+            mode = 'loop'
+            loop = 0
+          }
+          const n = Math.round(shown * (film.scroll.length - 1))
+          const f = nearestLoaded(film.scroll, n)
+          frames = f ? [f] : [film.plate, film.arrive.at(-1)]
+          key = `s${f?.id}`
+        }
+      }
+      const full = `${key}|${shown.toFixed(4)}|${W}x${H}`
+      if (full !== lastKey) {
+        lastKey = full
+        if (frames) paint(frames, view(shown))
+        place(shown)
+      }
+    }
+    raf = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(raf)
+      ro.disconnect()
+    }
+  }, [])
+
+  return (
+    <section id="home" ref={section} className="hero" aria-label={company.shortName}>
+      <div className="hero-stage">
+        <canvas ref={canvasRef} className="absolute inset-0 size-full" role="img" aria-label={t.hero.filmLabel} />
+
+        {[[mix, t.hero.mixTitle, t.hero.mixText], [pour, t.hero.pourTitle, t.hero.pourText]].map(([ref, title, text]) => (
+          <div key={title} ref={ref} className="caption" aria-hidden="true">
+            <div className="wrap grid items-end gap-4 wide:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+              <h2 className="h-xl">{title}</h2>
+              <p className="max-w-[36ch] text-lg wide:pb-3">{text}</p>
+            </div>
+          </div>
+        ))}
+
+        <div ref={panel} className="absolute inset-0">
+          <div className="hero-shade" />
+          <div className="hero-copy">
+            <div className="wrap grid items-end gap-x-10 gap-y-5 wide:grid-cols-[auto_minmax(0,1fr)] wide:pr-28">
+              <h1>
+                {t.hero.title.split(/(?<=\.) /).map((line) => <span key={line}>{line} </span>)}
+              </h1>
+              <div className="wide:justify-self-end">
+                <p className="max-w-[40ch] text-[17px] wide:text-lg">{t.hero.text}</p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <GoButton href="#quote" className="pl-5! wide:pl-6!">{t.hero.quote}</GoButton>
+                  <a href={`tel:${company.contacts[0].tel}`} className="btn btn-glass px-4.5! wide:px-6!">
+                    <Phone className="size-[18px]" aria-hidden="true" />
+                    {t.hero.call}
+                  </a>
+                </div>
+                <p className="mt-4 pr-14 text-[15px] font-medium wide:pr-0 text-white/90">{t.hero.trust}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
