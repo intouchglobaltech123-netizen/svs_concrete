@@ -18,7 +18,7 @@ export function NextProject() {
       <div className="next-copy">
         <h2 className="next-title">{c.title}</h2>
         <p className="mt-5 max-w-[34ch] text-[clamp(17px,1.15vw,21px)] leading-relaxed text-white/95">{c.text}</p>
-        <div className="mt-7 flex flex-wrap gap-2.5">
+        <div className="pair mt-7 flex flex-wrap gap-2.5">
           <GoButton href="#quote">{t.hero.quote}</GoButton>
           <a href={`tel:${company.contacts[0].tel}`} className="btn btn-glass">
             <Phone className="size-[18px]" aria-hidden="true" />

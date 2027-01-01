@@ -16,19 +16,19 @@ export function Footer({ greeting }) {
         </p>
         <div>
           <nav aria-label={t.footer.explore}>
-            <ul className="flex flex-wrap gap-1.5">
+            <ul className="foot-pages flex flex-wrap gap-1.5">
               {Object.entries(t.nav).map(([id, label]) => <li key={id}><a className="foot-link" href={`#${id}`}>{label}</a></li>)}
             </ul>
           </nav>
           <nav aria-label={t.footer.services} className="mt-3 text-[15px]">
-            <ul className="flex flex-wrap gap-x-5">
+            <ul className="foot-services flex flex-wrap gap-x-5">
               {t.services.items.map((s) => <li key={s.id}><a className={text} href="#services">{s.title}</a></li>)}
             </ul>
           </nav>
         </div>
-        <ul className="grid text-[15px] font-semibold">
+        <ul className="foot-contact grid text-[15px] font-semibold">
           {company.contacts.map((c) => (
-            <li key={c.tel}><a className={text} href={`tel:${c.tel}`}><Phone className="size-4" aria-hidden="true" />{lang === 'ta' ? c.nameTa : c.name}: {c.phone}</a></li>
+            <li key={c.tel}><a className={text} href={`tel:${c.tel}`}><Phone className="size-4" aria-hidden="true" /><span><span className="max-md:block">{lang === 'ta' ? c.nameTa : c.name}<span className="max-md:hidden">: </span></span>{c.phone}</span></a></li>
           ))}
           <li><a className={`${text} break-all`} href={`mailto:${company.email}`}><Mail className="size-4 flex-none" aria-hidden="true" />{company.email}</a></li>
           <li className="flex flex-wrap gap-x-5">
@@ -38,7 +38,7 @@ export function Footer({ greeting }) {
         </ul>
       </div>
       <div className="road-side" aria-hidden="true"><div className="road-truck"><MiniTruck rolling className="w-[112px]" /></div></div>
-      <div className="road"><p className="wrap">© {new Date().getFullYear()} {company.shortName}. {t.footer.rights}</p></div>
+      <div className="road"><p className="wrap">© {new Date().getFullYear()} {company.shortName}. <span className="max-md:hidden">{t.footer.rights}</span><span className="md:hidden">{t.footer.rightsShort}</span></p></div>
     </footer>
   )
 }

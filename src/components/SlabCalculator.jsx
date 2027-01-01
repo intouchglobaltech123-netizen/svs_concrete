@@ -19,14 +19,14 @@ export function SlabCalculator({ onUse }) {
   }
 
   return (
-    <div className="flex h-full flex-col rounded-card bg-forest p-5 text-white md:p-[clamp(22px,3.2svh,36px)]">
+    <div className="calc flex h-full flex-col rounded-card bg-forest p-5 text-white md:p-[clamp(22px,3.2svh,36px)]">
       <h3 className="text-[20px] leading-tight">{c.title}</h3>
       <div className="mt-3 flex flex-1 flex-col justify-evenly">
         {Object.entries(RANGES).map(([k, [lo, hi, step]]) => {
           const v = parseFloat(size[k]) || lo
           return (
-            <div key={k} className="mb-1">
-              <div className="flex items-center justify-between gap-3">
+            <div key={k} className="calc-row mb-1">
+              <div className="calc-head flex items-center justify-between gap-3">
                 <label htmlFor={`calc-${k}`} className="text-[15px] font-semibold">{c[k]}</label>
                 <input
                   id={`calc-${k}`}
@@ -53,7 +53,7 @@ export function SlabCalculator({ onUse }) {
           )
         })}
       </div>
-      <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
+      <div className="calc-sum mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
         <p className="text-[clamp(38px,3.3vw,56px)] leading-none font-semibold tracking-[-0.06em] tabular-nums" aria-live="polite">
           {shown}
           <span className="ml-1.5 text-[0.4em] tracking-[-0.02em]">m³</span>
@@ -70,7 +70,7 @@ export function SlabCalculator({ onUse }) {
           {used ? c.used : c.use}
         </button>
       </div>
-      <p className="mt-3 text-[13.5px] leading-snug text-white/90">{c.note}</p>
+      <p className="calc-note mt-3 text-[13.5px] leading-snug text-white/90">{c.note}</p>
     </div>
   )
 }

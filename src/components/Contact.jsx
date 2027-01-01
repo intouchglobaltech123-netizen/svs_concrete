@@ -55,13 +55,13 @@ function Chat() {
         <>
           <div className="chat-body">
             <p className="bubble">{c.hello}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="topics flex flex-wrap gap-2">
               {c.topics.map((topic) => (
                 <button key={topic} type="button" className="topic" onClick={() => put('message', topic)}>{topic}</button>
               ))}
             </div>
-            <p className="bubble">{c.ask}</p>
-            <p className={`bubble mine ${v.message.trim() ? '' : 'opacity-70'}`} aria-live="off">{v.message.trim() || c.draft}</p>
+            <p className="bubble max-md:hidden">{c.ask}</p>
+            <p className={`bubble mine ${v.message.trim() ? '' : 'opacity-70 max-md:hidden'}`} aria-live="off">{v.message.trim() || c.draft}</p>
           </div>
           <form onSubmit={submit} noValidate className="chat-form compact">
             <Field id="c-name" label={t.quote.name} error={errors.name && t.quote.errors.name}>
@@ -92,10 +92,10 @@ export function Contact() {
   const c = t.contact
   return (
     <section id="contact" className="contact text-white">
-      <div className="wrap grid gap-10 pt-26 pb-16 md:pt-26 md:pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-12 xl:gap-16">
+      <div className="contact-grid wrap grid gap-10 pt-26 pb-16 md:pt-26 md:pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-12 xl:gap-16">
         <div className="flex flex-col">
           <h2 className="h-lg">{c.title}</h2>
-          <ul className="mt-6 grid gap-3">
+          <ul className="people mt-6 grid gap-3">
             {company.contacts.map((person) => {
               const name = lang === 'ta' ? person.nameTa : person.name
               return (
@@ -118,7 +118,7 @@ export function Contact() {
                 <LogoMark tone="light" className="absolute inset-0 m-auto h-20 w-auto opacity-40" />
               )}
             </div>
-            <div className="p-5 text-[15px]">
+            <div className="place p-5 text-[15px]">
               <address className="flex gap-3 not-italic">
                 <MapPin className="mt-0.5 size-5 flex-none" aria-hidden="true" />
                 <span>{company.address.join(' ')}</span>
@@ -129,7 +129,7 @@ export function Contact() {
               </a>
             </div>
           </div>
-          <p className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-[15px]">
+          <p className="contact-ids mt-5 flex flex-wrap gap-x-8 gap-y-2 text-[15px]">
             <a href={`mailto:${company.email}`} className="flex items-center gap-2 font-semibold break-all underline-offset-4 hover:underline">
               <Mail className="size-5 flex-none" aria-hidden="true" />
               {company.email}

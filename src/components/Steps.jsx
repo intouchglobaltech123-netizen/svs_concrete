@@ -22,7 +22,7 @@ export function Steps() {
               </div>
             </div>
           </div>
-          <ol className="mt-8 grid gap-3 sm:grid-cols-2 lg:mt-0 lg:grid-cols-4 lg:gap-4">
+          <ol className="steps mt-8 grid gap-3 sm:grid-cols-2 lg:mt-0 lg:grid-cols-4 lg:gap-4">
             {t.steps.items.map(([title, text], i) => {
               const Icon = ICONS[i]
               const on = p >= i / 4 + 0.05

@@ -154,7 +154,7 @@ const en = {
     mapTitle: 'Map showing SVS Ready Mix Concrete',
     mapNear: 'Near SSM Engineering College, Valayakaranur',
   },
-  footer: { tagline: 'Building Strong Foundations. Delivering Quality Concrete.', explore: 'Explore', services: 'Services', contact: 'Contact', rights: 'All rights reserved.', top: 'Back to top' },
+  footer: { tagline: 'Building Strong Foundations. Delivering Quality Concrete.', explore: 'Explore', services: 'Services', contact: 'Contact', rights: 'All rights reserved.', rightsShort: 'All rights reserved.', top: 'Back to top' },
   floating: { call: 'Call SVS', whatsapp: 'Chat with SVS on WhatsApp' },
 }
 
@@ -314,7 +314,7 @@ const ta = {
     mapTitle: 'SVS Ready Mix Concrete இருப்பிட வரைபடம்',
     mapNear: 'SSM பொறியியல் கல்லூரி அருகில், வளையக்காரனூர்',
   },
-  footer: { tagline: 'உறுதியான அடித்தளம். தரமான கான்கிரீட்.', explore: 'பக்கங்கள்', services: 'சேவைகள்', contact: 'தொடர்பு', rights: 'அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.', top: 'மேலே செல்ல' },
+  footer: { tagline: 'உறுதியான அடித்தளம். தரமான கான்கிரீட்.', explore: 'பக்கங்கள்', services: 'சேவைகள்', contact: 'தொடர்பு', rights: 'அனைத்து உரிமைகளும் பாதுகாக்கப்பட்டவை.', rightsShort: 'உரிமைகள் பாதுகாக்கப்பட்டவை.', top: 'மேலே செல்ல' },
   floating: { call: 'SVS-ஐ அழைக்க', whatsapp: 'WhatsApp-இல் SVS உடன் பேச' },
 }
 

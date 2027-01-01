@@ -7,16 +7,23 @@ import { useLang } from '../lib/hooks'
 export function FloatingContact({ greeting }) {
   const { t } = useLang()
   const [atFooter, setAtFooter] = useState(false)
+  const [atHome, setAtHome] = useState(true)
 
   // The footer has its own call and WhatsApp links, so the buttons step aside there.
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setAtFooter(e.isIntersecting))
     io.observe(document.getElementById('site-footer'))
-    return () => io.disconnect()
+    // Phones only (see .at-home): the opening screen already has quote and call buttons.
+    const home = new IntersectionObserver(([e]) => setAtHome(e.isIntersecting), { rootMargin: '-45% 0px 0px' })
+    home.observe(document.getElementById('home'))
+    return () => {
+      io.disconnect()
+      home.disconnect()
+    }
   }, [])
 
   return (
-    <div inert={atFooter} className={`floating fixed right-3 bottom-3 z-40 grid gap-2 transition-[opacity,transform] duration-300 md:right-6 md:bottom-6 ${atFooter ? 'translate-y-6 opacity-0' : ''}`}>
+    <div inert={atFooter} className={`floating fixed right-3 bottom-3 z-40 grid gap-2 transition-[opacity,transform] duration-300 md:right-6 md:bottom-6 ${atFooter ? 'translate-y-6 opacity-0' : ''} ${atHome ? 'at-home' : ''}`}>
       <a
         href={`tel:${company.contacts[0].tel}`}
         aria-label={t.floating.call}

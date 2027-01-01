@@ -7,6 +7,11 @@ import { reducedMotion, useLang } from '../lib/hooks'
 
 const ARRIVE_FPS = 17
 const LOOP_FPS = 18
+// Phones: the film plays by itself, like a video, in place of following the scroll.
+const PHONE = '(max-width: 767px)'
+const POUR_FPS = 16
+const HOLD = 1.4 // seconds on the finished pour
+const BLEND = 0.7 // seconds to fade back to the start
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v))
 const ease = (a, b, v) => {
   const x = clamp((v - a) / (b - a))
@@ -25,6 +30,7 @@ const keyed = (keys, u) => {
 
 // Horizontal point of the picture (0-1280) to keep in view when the screen is narrower than the film.
 const FOCUS_WIDE = [[0, 1010], [0.25, 700], [0.5, 640], [1, 640]]
+const FOCUS_PHONE = [[0, 950], [0.14, 930], [0.3, 740], [0.5, 560], [1, 560]]
 const FOCUS_TALL = [[0, 910], [0.14, 960], [0.3, 760], [0.5, 560], [1, 560]]
 
 export function Hero({ playing }) {
@@ -52,6 +58,8 @@ export function Hero({ playing }) {
     let lastKey = ''
     let last = performance.now()
     let raf
+    let phone = false
+    let clock = 0 // seconds into the phone film
 
     const resize = () => {
       W = canvas.clientWidth
@@ -61,6 +69,7 @@ export function Hero({ playing }) {
       canvas.height = H * dpr
       ctx.imageSmoothingQuality = 'high'
       tall = W < 768 || W / H < 1.25
+      phone = window.matchMedia(PHONE).matches
       lastKey = ''
     }
     resize()
@@ -70,16 +79,16 @@ export function Hero({ playing }) {
     const view = (u) => {
       const cover = Math.max(W / (film.w - 6), H / (film.h - 6))
       // At rest the picture is lifted so the headline sits on the dark ground below the lorry.
-      const rest = 1 - ease(0, 0.06, u)
+      const rest = phone ? 1 : 1 - ease(0, 0.06, u)
       let s = cover
       if (tall) {
-        const part = Math.max((0.57 * H) / film.h, W / (film.w - 6))
+        const part = Math.max(((phone ? 0.545 : 0.57) * H) / film.h, W / (film.w - 6))
         s = cover + (part - cover) * rest
       }
       const vis = W / s
-      const x = clamp(keyed(tall ? FOCUS_TALL : FOCUS_WIDE, u) - vis / 2, 3, film.w - vis - 3)
+      const x = clamp(keyed(phone ? FOCUS_PHONE : tall ? FOCUS_TALL : FOCUS_WIDE, u) - vis / 2, 3, film.w - vis - 3)
       const extra = film.h * s - H
-      const y = tall ? -3 * s - (extra - 6 * s) * (1 - rest) - H * 0.07 * rest : -3 * s - (extra - 6 * s) * 0.62 - H * 0.15 * rest
+      const y = tall ? -3 * s - (extra - 6 * s) * (1 - rest) - H * (phone ? 0.03 : 0.07) * rest : -3 * s - (extra - 6 * s) * 0.62 - H * 0.15 * rest
       return { s, x: -x * s, y }
     }
     const paint = (frames, v) => {
@@ -89,6 +98,28 @@ export function Hero({ playing }) {
       for (const f of frames) {
         if (f?.img) drawFrame(ctx, f, v.x, v.y, v.s)
       }
+    }
+    // One pass of the phone film: arrive, turn the drum, pour, hold, fade back to the start.
+    const phoneFrame = (dt) => {
+      const arrive = film.arrive.length / ARRIVE_FPS
+      const turn = arrive + film.loop.length / LOOP_FPS
+      const pourEnd = turn + film.scroll.length / POUR_FPS
+      clock += dt
+      const ready = film.scroll.every((f) => f.img)
+      if (clock >= turn && clock - dt < turn && !ready) clock = arrive // keep the drum turning until the pour has loaded
+      if (clock >= pourEnd + HOLD + BLEND) clock = 0
+      if (clock < arrive) {
+        const a = Math.floor(clock * ARRIVE_FPS)
+        return { frames: [film.plate, film.arrive[a]], key: `pa${a}`, u: 0 }
+      }
+      if (clock < turn) {
+        const i = Math.min(film.loop.length - 1, Math.floor((clock - arrive) * LOOP_FPS))
+        return { frames: [film.plate, film.arrive.at(-1), film.loop[i]], key: `pl${i}`, u: 0 }
+      }
+      const u = clamp((clock - turn) / (pourEnd - turn))
+      const n = Math.round(u * (film.scroll.length - 1))
+      const back = clamp((clock - pourEnd - HOLD) / BLEND)
+      return { frames: [film.scroll[n]], key: `ps${n}|${back.toFixed(2)}`, u, back }
     }
     const place = (u) => {
       if (cue.current) cue.current.style.opacity = 1 - ease(0, 0.03, u)
@@ -122,6 +153,21 @@ export function Hero({ playing }) {
       last = now
       const box = section.current.getBoundingClientRect()
       if (box.bottom < 0) return
+      if (phone && !still && playRef.current) {
+        const now = phoneFrame(dt)
+        const full = `${now.key}|${now.u.toFixed(4)}|${W}x${H}`
+        if (full === lastKey) return
+        lastKey = full
+        paint(now.frames, view(now.u))
+        if (now.back) {
+          const start = view(0)
+          ctx.globalAlpha = now.back
+          drawFrame(ctx, film.plate, start.x, start.y, start.s)
+          ctx.globalAlpha = 1
+        }
+        place(0)
+        return
+      }
       const range = box.height - H
       const goal = still || range < 50 ? 0 : clamp(-box.top / range)
       shown += (goal - shown) * (1 - Math.exp(-dt * 9))
@@ -212,7 +258,7 @@ export function Hero({ playing }) {
                 <p className="mt-3 max-w-[52ch] text-[17px] text-white/95">{t.hero.text}</p>
               </div>
               <div className="wide:justify-self-end">
-                <div className="flex flex-wrap gap-2 wide:flex-nowrap">
+                <div className="pair flex flex-wrap gap-2 wide:flex-nowrap">
                   <GoButton href="#quote" className="pl-5!">{t.hero.quote}</GoButton>
                   <a href={`tel:${company.contacts[0].tel}`} className="btn btn-glass px-4.5!">
                     <Phone className="size-[18px]" aria-hidden="true" />

@@ -26,7 +26,7 @@ export function Confidence() {
           ))}
         </div>
       )}
-      <div className="wrap grid gap-4 pt-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="extras wrap grid gap-4 pt-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
         <div className="flex flex-col items-start justify-between gap-8 rounded-card bg-sky p-6 md:min-h-[300px] md:p-9">
           <div>
             <h3 className="text-[clamp(28px,3.2vw,48px)]">{c.photoTitle}</h3>
