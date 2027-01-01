@@ -10,7 +10,7 @@ export function Steps() {
   const [p, setP] = useState(0)
   const road = useScrollProgress(setP, 0.95, 0.72)
   return (
-    <section id="how-it-works" className="overflow-x-clip bg-white pb-20 md:pb-32">
+    <section id="how-it-works" className="sky-mint overflow-x-clip py-24 md:py-32">
       <div className="wrap">
         <h2 className="h-lg">{t.steps.title}</h2>
         {/* The lorry drives past each step as the section moves up the screen. */}
@@ -27,7 +27,7 @@ export function Steps() {
               const Icon = ICONS[i]
               const on = p >= i / 4 + 0.05
               return (
-                <li key={title} className={`flex min-h-[230px] flex-col justify-between rounded-card p-6 transition-colors duration-500 lg:min-h-[290px] ${on ? 'bg-navy text-white' : 'bg-concrete'}`}>
+                <li key={title} className={`flex min-h-[230px] flex-col justify-between rounded-card p-6 transition-colors duration-500 lg:min-h-[290px] ${on ? 'bg-blue text-white' : 'bg-sky text-navy'}`}>
                   <div className="flex items-start justify-between">
                     <span className="text-[64px] leading-[0.8] font-semibold tracking-[-0.05em]">{i + 1}</span>
                     <Icon className="size-7" strokeWidth={1.5} aria-hidden="true" />

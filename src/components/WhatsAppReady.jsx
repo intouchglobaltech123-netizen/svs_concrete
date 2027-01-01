@@ -22,15 +22,15 @@ export function WhatsAppReady({ message, onEdit }) {
 
   return (
     <div>
-      <h3 ref={heading} tabIndex={-1} className="text-[34px] outline-none">{t.quote.ready}</h3>
+      <h3 ref={heading} tabIndex={-1} className="text-[28px] outline-none">{t.quote.ready}</h3>
       <p className="mt-2">{t.quote.readyText}</p>
-      <pre className="mt-5 max-h-72 overflow-auto rounded-[20px] bg-concrete p-5 font-sans text-[16px] leading-relaxed whitespace-pre-wrap">{message}</pre>
+      <pre className="mt-5 max-h-56 overflow-auto rounded-[20px] bg-white/70 p-5 font-sans text-[16px] leading-relaxed whitespace-pre-wrap">{message}</pre>
       <div className="mt-5 flex flex-wrap gap-3">
         <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="btn btn-dark">
           <WhatsAppIcon />
           {t.quote.open}
         </a>
-        <button type="button" onClick={copy} className="btn btn-soft">
+        <button type="button" onClick={copy} className="btn bg-white/70 text-navy hover:bg-white">
           {copied ? t.quote.copied : t.quote.copy}
         </button>
         <button type="button" onClick={onEdit} className="min-h-12 px-3 font-semibold underline underline-offset-4">

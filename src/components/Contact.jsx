@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Mail, MapPin, Navigation, Phone } from 'lucide-react'
+import { Mail, MapPin, Navigation, Phone, SendHorizontal } from 'lucide-react'
 import { Field } from './Field'
 import { LogoMark } from './Logo'
 import { WhatsAppIcon } from './WhatsAppIcon'
@@ -10,14 +10,17 @@ import { isIndianMobile, useDraft, useLang } from '../lib/hooks'
 // The Google map is on by default. A preview host that blocks embedded sites can build with VITE_MAP_EMBED=off.
 const SHOW_MAP = import.meta.env.VITE_MAP_EMBED !== 'off'
 
-function ContactForm() {
+// The message form, laid out like the chat it opens.
+function Chat() {
   const { t } = useLang()
+  const c = t.contact
   const [v, setV] = useDraft('svs-contact', { name: '', phone: '', message: '' })
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState(null)
-  const set = (k) => (e) => {
-    setV({ ...v, [k]: e.target.value })
-    setErrors({ ...errors, [k]: undefined })
+
+  const put = (k, value) => {
+    setV((old) => ({ ...old, [k]: value }))
+    setErrors((old) => ({ ...old, [k]: undefined }))
   }
   const submit = (e) => {
     e.preventDefault()
@@ -35,93 +38,107 @@ function ContactForm() {
     window.open(waLink(text), '_blank', 'noopener')
     setMessage(text)
   }
-  if (message) return <WhatsAppReady message={message} onEdit={() => setMessage(null)} />
-  return (
-    <form onSubmit={submit} noValidate className="grid gap-5 sm:grid-cols-2">
-      <h3 className="text-[34px] sm:col-span-2">{t.contact.formTitle}</h3>
-      <Field id="c-name" label={t.quote.name} error={errors.name && t.quote.errors.name}>
-        {(p) => <input {...p} type="text" autoComplete="name" value={v.name} onChange={set('name')} />}
-      </Field>
-      <Field id="c-phone" label={t.quote.phone} error={errors.phone && t.quote.errors.phone}>
-        {(p) => <input {...p} type="tel" inputMode="tel" autoComplete="tel" value={v.phone} onChange={set('phone')} />}
-      </Field>
-      <Field id="c-message" label={t.contact.message} error={errors.message && t.quote.errors.message} className="sm:col-span-2">
-        {(p) => <textarea {...p} rows="4" value={v.message} onChange={set('message')} />}
-      </Field>
-      <button type="submit" className="btn btn-dark min-h-14! sm:col-span-2 sm:justify-self-start">
-        <WhatsAppIcon />
-        {t.contact.submit}
-      </button>
-    </form>
-  )
-}
 
-function Location() {
-  const { t } = useLang()
-  const directions = (
-    <a href={mapsDirections} target="_blank" rel="noopener noreferrer" className="btn btn-red">
-      <Navigation className="size-5" aria-hidden="true" />
-      {t.contact.directions}
-    </a>
-  )
   return (
-    <div className="px-2.5 pb-2.5">
-      <div className="relative min-h-[300px] overflow-hidden rounded-[36px] bg-concrete md:min-h-[420px]">
-        {SHOW_MAP ? (
-          <iframe src={mapsEmbed} title={t.contact.mapTitle} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 size-full border-0" />
-        ) : (
-          <LogoMark className="absolute -right-[4%] -bottom-[18%] h-[120%] w-auto opacity-15" />
-        )}
-        <div className="absolute bottom-3 left-3 max-w-[340px] rounded-card bg-white p-6 shadow-lg md:bottom-6 md:left-6">
-          <p className="mb-5 text-[23px] leading-tight font-semibold tracking-[-0.03em]">{t.contact.mapNear}</p>
-          {directions}
+    <div className="chat">
+      <div className="chat-head">
+        <span className="grid size-12 place-items-center rounded-full bg-white"><LogoMark className="h-7 w-auto" /></span>
+        <div>
+          <p className="font-semibold">{company.shortName}</p>
+          <p className="text-[14px] text-white/85">{c.chatNote}</p>
         </div>
+        <WhatsAppIcon className="ml-auto size-7" />
       </div>
+      {message ? (
+        <div className="chat-ready"><WhatsAppReady message={message} onEdit={() => setMessage(null)} /></div>
+      ) : (
+        <>
+          <div className="chat-body">
+            <p className="bubble">{c.hello}</p>
+            <div className="flex flex-wrap gap-2">
+              {c.topics.map((topic) => (
+                <button key={topic} type="button" className="topic" onClick={() => put('message', topic)}>{topic}</button>
+              ))}
+            </div>
+            <p className="bubble">{c.ask}</p>
+            <p className={`bubble mine ${v.message.trim() ? '' : 'opacity-70'}`} aria-live="off">{v.message.trim() || c.draft}</p>
+          </div>
+          <form onSubmit={submit} noValidate className="chat-form compact">
+            <Field id="c-name" label={t.quote.name} error={errors.name && t.quote.errors.name}>
+              {(p) => <input {...p} type="text" autoComplete="name" value={v.name} onChange={(e) => put('name', e.target.value)} />}
+            </Field>
+            <Field id="c-phone" label={t.quote.phone} error={errors.phone && t.quote.errors.phone}>
+              {(p) => <input {...p} type="tel" inputMode="tel" autoComplete="tel" value={v.phone} onChange={(e) => put('phone', e.target.value)} />}
+            </Field>
+            <Field id="c-message" label={c.message} error={errors.message && t.quote.errors.message} className="sm:col-span-2">
+              {(p) => (
+                <div className="flex gap-2">
+                  <input {...p} type="text" value={v.message} onChange={(e) => put('message', e.target.value)} />
+                  <button type="submit" aria-label={c.submit} title={c.submit} className="grid size-[46px] flex-none place-items-center rounded-full bg-[#d3363d] text-white transition-colors hover:bg-[#b92a31]">
+                    <SendHorizontal className="size-5" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </Field>
+          </form>
+        </>
+      )}
     </div>
   )
 }
 
 export function Contact() {
   const { t, lang } = useLang()
+  const c = t.contact
   return (
-    <section id="contact" className="bg-white pt-20 md:pt-32">
-      <div className="wrap pb-16 md:pb-24">
-        <h2 className="h-lg">{t.contact.title}</h2>
-        <ul className="mt-8 md:mt-12">
-          {company.contacts.map((c) => (
-            <li key={c.tel} className="flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-navy/25 py-5 md:py-7">
-              <p className="w-full text-lg font-semibold md:w-32">{lang === 'ta' ? c.nameTa : c.name}</p>
-              <a href={`tel:${c.tel}`} className="mr-auto text-[clamp(31px,6.6vw,104px)] leading-none font-semibold tracking-[-0.05em] whitespace-nowrap transition-colors hover:text-forest">{c.phone}</a>
-              <span className="flex gap-2">
-                <a href={`tel:${c.tel}`} aria-label={`${t.contact.call} ${c.name}`} className="grid size-14 place-items-center rounded-full bg-navy text-white transition-colors hover:bg-forest">
-                  <Phone className="size-5" aria-hidden="true" />
-                </a>
-                <a href={`https://wa.me/${c.tel.slice(1)}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${c.name}`} className="grid size-14 place-items-center rounded-full bg-[#128040] text-white transition-colors hover:bg-[#0e6a35]">
-                  <WhatsAppIcon className="size-6" />
-                </a>
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="grid gap-10 border-t border-navy/25 pt-10 lg:grid-cols-2 lg:gap-16">
-          <div className="grid content-start gap-7 text-lg">
-            <a href={`mailto:${company.email}`} className="flex gap-4 font-semibold break-all underline-offset-4 hover:text-forest hover:underline">
-              <Mail className="mt-0.5 size-6 flex-none" strokeWidth={1.6} aria-hidden="true" />
+    <section id="contact" className="contact text-white">
+      <div className="wrap grid gap-10 pt-26 pb-16 md:pt-26 md:pb-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-12 xl:gap-16">
+        <div className="flex flex-col">
+          <h2 className="h-lg">{c.title}</h2>
+          <ul className="mt-6 grid gap-3">
+            {company.contacts.map((person) => {
+              const name = lang === 'ta' ? person.nameTa : person.name
+              return (
+                <li key={person.tel} className="person">
+                  <a href={`tel:${person.tel}`} className="min-w-0 flex-1" aria-label={`${c.call} ${name}, ${person.phone}`}>
+                    <span className="block text-[15px] text-white/85">{name}</span>
+                    <span className="block text-[clamp(22px,2.2vw,31px)] leading-tight font-semibold tracking-[-0.035em] whitespace-nowrap">{person.phone}</span>
+                  </a>
+                  <a href={`tel:${person.tel}`} aria-label={`${c.call} ${name}`} className="round bg-white text-navy hover:bg-sky"><Phone className="size-5" aria-hidden="true" /></a>
+                  <a href={`https://wa.me/${person.tel.slice(1)}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${name}`} className="round bg-[#128040] text-white hover:bg-[#0e6a35]"><WhatsAppIcon className="size-6" /></a>
+                </li>
+              )
+            })}
+          </ul>
+          <div className="mt-3 flex flex-1 flex-col overflow-hidden rounded-card bg-white/10">
+            <div className="relative min-h-[170px] flex-1 bg-forest-deep">
+              {SHOW_MAP ? (
+                <iframe src={mapsEmbed} title={c.mapTitle} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="absolute inset-0 size-full border-0" />
+              ) : (
+                <LogoMark tone="light" className="absolute inset-0 m-auto h-20 w-auto opacity-40" />
+              )}
+            </div>
+            <div className="p-5 text-[15px]">
+              <address className="flex gap-3 not-italic">
+                <MapPin className="mt-0.5 size-5 flex-none" aria-hidden="true" />
+                <span>{company.address.join(' ')}</span>
+              </address>
+              <a href={mapsDirections} target="_blank" rel="noopener noreferrer" className="btn btn-white mt-4 min-h-11! px-5! text-[15px]!">
+                <Navigation className="size-4" aria-hidden="true" />
+                {c.directions}
+              </a>
+            </div>
+          </div>
+          <p className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-[15px]">
+            <a href={`mailto:${company.email}`} className="flex items-center gap-2 font-semibold break-all underline-offset-4 hover:underline">
+              <Mail className="size-5 flex-none" aria-hidden="true" />
               {company.email}
             </a>
-            <address className="flex gap-4 not-italic">
-              <MapPin className="mt-0.5 size-6 flex-none" strokeWidth={1.6} aria-hidden="true" />
-              <span>
-                <strong className="font-semibold">{company.name}</strong>
-                {company.address.map((line) => <span key={line} className="block">{line}</span>)}
-              </span>
-            </address>
-            <p className="pl-10"><span className="font-semibold">GSTIN:</span> {company.gstin}</p>
-          </div>
-          <div className="rounded-card bg-white p-0"><ContactForm /></div>
+            <span>GSTIN: {company.gstin}</span>
+          </p>
         </div>
+        <Chat />
       </div>
-      <Location />
     </section>
   )
 }

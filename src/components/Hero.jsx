@@ -34,6 +34,8 @@ export function Hero({ playing }) {
   const panel = useRef(null)
   const mix = useRef(null)
   const pour = useRef(null)
+  const cue = useRef(null)
+  const rail = useRef(null)
   const playRef = useRef(playing)
   playRef.current = playing
 
@@ -89,6 +91,11 @@ export function Hero({ playing }) {
       }
     }
     const place = (u) => {
+      if (cue.current) cue.current.style.opacity = 1 - ease(0, 0.03, u)
+      if (rail.current) {
+        rail.current.style.setProperty('--p', u)
+        ;[...rail.current.querySelectorAll('li')].forEach((li, i) => li.classList.toggle('is-on', u >= [0, 0.14, 0.5][i]))
+      }
       // The words leave first, then the shade, so the lorry is never behind half-faded text.
       const words = ease(0, 0.045, u)
       const shade = ease(0.05, 0.13, u)
@@ -176,7 +183,7 @@ export function Hero({ playing }) {
   }, [])
 
   return (
-    <section id="home" ref={section} className="hero" aria-label={company.shortName}>
+    <section id="home" ref={section} className="hero relative" aria-label={company.shortName}>
       <div className="hero-stage">
         <canvas ref={canvasRef} className="absolute inset-0 size-full" role="img" aria-label={t.hero.filmLabel} />
 
@@ -189,28 +196,40 @@ export function Hero({ playing }) {
           </div>
         ))}
 
+        {/* Side rail: shows that the film moves with the scroll, and how far it has gone. */}
+        <div ref={rail} className="hero-rail" aria-hidden="true">
+          <ol>{t.hero.stages.map((name) => <li key={name}>{name}</li>)}</ol>
+        </div>
+
         <div ref={panel} className="absolute inset-0">
           <div className="hero-shade" />
           <div className="hero-copy">
-            <div className="wrap grid items-end gap-x-10 gap-y-5 wide:grid-cols-[auto_minmax(0,1fr)] wide:pr-28">
-              <h1>
-                {t.hero.title.split(/(?<=\.) /).map((line) => <span key={line}>{line} </span>)}
-              </h1>
+            <div className="wrap grid items-end gap-x-10 gap-y-5 wide:grid-cols-[minmax(0,1fr)_auto]">
+              <div>
+                <h1>
+                  {t.hero.title.split(/(?<=\.) /).map((line) => <span key={line}>{line} </span>)}
+                </h1>
+                <p className="mt-3 max-w-[52ch] text-[17px] text-white/95">{t.hero.text}</p>
+              </div>
               <div className="wide:justify-self-end">
-                <p className="max-w-[40ch] text-[17px] wide:text-lg">{t.hero.text}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <GoButton href="#quote" className="pl-5! wide:pl-6!">{t.hero.quote}</GoButton>
-                  <a href={`tel:${company.contacts[0].tel}`} className="btn btn-glass px-4.5! wide:px-6!">
+                <div className="flex flex-wrap gap-2 wide:flex-nowrap">
+                  <GoButton href="#quote" className="pl-5!">{t.hero.quote}</GoButton>
+                  <a href={`tel:${company.contacts[0].tel}`} className="btn btn-glass px-4.5!">
                     <Phone className="size-[18px]" aria-hidden="true" />
                     {t.hero.call}
                   </a>
                 </div>
-                <p className="mt-4 pr-14 text-[15px] font-medium wide:pr-0 text-white/90">{t.hero.trust}</p>
+                <p className="mt-3 max-w-[40ch] text-[15px] font-medium text-white/90">{t.hero.trust}</p>
               </div>
             </div>
           </div>
         </div>
+        <a ref={cue} href="#pour-film" className="scroll-cue">
+          <span className="mouse" aria-hidden="true"><i /></span>
+          {t.hero.scroll}
+        </a>
       </div>
+      <span id="pour-film" className="absolute top-[150vh]" aria-hidden="true" />
     </section>
   )
 }

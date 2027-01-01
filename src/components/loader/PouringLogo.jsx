@@ -91,7 +91,7 @@ export function PouringLogo({ ref, set, className }) {
           <stop offset="1" stopColor="#101b35" stopOpacity=".72" />
         </linearGradient>
         <linearGradient id={`${id}depth`} gradientUnits="userSpaceOnUse" x1="0" y1={Y} x2="0" y2={Y + H}>
-          <stop offset="0" stopColor="#fff" stopOpacity=".16" />
+          <stop offset="0" stopColor="#fff" stopOpacity=".1" />
           <stop offset="1" stopColor="#101b35" stopOpacity=".34" />
         </linearGradient>
       </defs>
@@ -101,8 +101,8 @@ export function PouringLogo({ ref, set, className }) {
 
       {/* Empty mould: a pressed recess with a lit lower edge */}
       <g className="loader-mould">
-        <g transform="translate(0 5)" fill="#3a4a74">{ALL.map((d) => <path key={d} d={d} />)}</g>
-        <g fill="#0a1226">{ALL.map((d) => <path key={d} d={d} />)}</g>
+        <g transform="translate(0 5)" fill="#f4fbff">{ALL.map((d) => <path key={d} d={d} />)}</g>
+        <g fill="#8db4cc">{ALL.map((d) => <path key={d} d={d} />)}</g>
       </g>
 
       {/* Concrete inside the mould */}
@@ -115,8 +115,7 @@ export function PouringLogo({ ref, set, className }) {
       </g>
 
       {/* The concrete sets into the brand colours */}
-      <g className="loader-brand">{logo(LOGO_RED, '#fff')}</g>
-      <g className="loader-brand-dark">{logo(LOGO_RED, LOGO_NAVY)}</g>
+      <g className="loader-brand">{logo(LOGO_RED, LOGO_NAVY)}</g>
     </svg>
   )
 }

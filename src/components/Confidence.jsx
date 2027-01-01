@@ -8,16 +8,16 @@ import { useLang } from '../lib/hooks'
 export function Confidence() {
   const { t } = useLang()
   const c = t.confidence
-  const wa = (message, label) => (
-    <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="btn btn-dark">
+  const wa = (message, label, tone = 'btn-dark') => (
+    <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className={`btn ${tone}`}>
       <WhatsAppIcon />
       {label}
     </a>
   )
   return (
-    <section id="projects" className="bg-white pt-20 md:pt-32">
-      <div className="px-2.5">
-        <div className="relative grid min-h-[min(760px,92svh)] items-end overflow-hidden rounded-[36px] text-white">
+    <section id="projects" className="sky pb-24 md:pb-32">
+      <div>
+        <div className="relative grid min-h-[min(760px,92svh)] items-end overflow-hidden text-white">
           <Picture name="foundation" alt="" className="absolute inset-0" />
           <div className="absolute inset-0 bg-linear-to-t from-navy via-navy/60 to-navy/0" />
           <div className="wrap relative pt-60 pb-10 md:pb-14">
@@ -45,26 +45,26 @@ export function Confidence() {
           ))}
         </div>
       )}
-      <div className="wrap grid gap-4 pt-4 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        <div className="flex flex-col items-start justify-between gap-8 rounded-card bg-concrete p-6 md:min-h-[300px] md:p-9">
+      <div className="wrap grid gap-4 pt-16 md:pt-24 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+        <div className="flex flex-col items-start justify-between gap-8 rounded-card bg-sky p-6 md:min-h-[300px] md:p-9">
           <div>
             <h3 className="text-[clamp(28px,3.2vw,48px)]">{c.photoTitle}</h3>
             <p className="mt-3 max-w-[48ch] text-lg">{c.photoText}</p>
           </div>
           {wa(c.photoMessage, c.photoButton)}
         </div>
-        <div className="flex flex-col items-start justify-between gap-8 rounded-card bg-[#cfe0d8] p-6 md:p-9">
+        <div className="flex flex-col items-start justify-between gap-8 rounded-card bg-forest text-white p-6 md:p-9">
           <div>
             <h3 className="text-[clamp(28px,3.2vw,48px)]">{c.profileTitle}</h3>
             <p className="mt-3 text-lg">{c.profileText}</p>
           </div>
           {company.profilePdf ? (
-            <a href={company.profilePdf} download className="btn btn-dark">
+            <a href={company.profilePdf} download className="btn btn-white">
               <Download className="size-5" aria-hidden="true" />
               {c.profileDownload}
             </a>
           ) : (
-            wa(c.profileMessage, c.profileAsk)
+            wa(c.profileMessage, c.profileAsk, 'btn-white')
           )}
         </div>
       </div>

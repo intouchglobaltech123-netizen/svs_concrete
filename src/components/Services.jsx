@@ -4,15 +4,15 @@ import { useLang } from '../lib/hooks'
 
 const TONES = [
   { card: 'bg-forest text-white', button: 'btn-white' },
-  { card: 'bg-concrete text-navy', button: 'btn-dark' },
-  { card: 'bg-navy text-white', button: 'btn-red' },
-  { card: 'bg-[#cfe0d8] text-navy', button: 'btn-dark' },
+  { card: 'bg-sky text-navy', button: 'btn-dark' },
+  { card: 'bg-blue text-white', button: 'btn-red' },
+  { card: 'bg-[#b5dfca] text-navy', button: 'btn-dark' },
 ]
 
 export function Services({ onEnquire }) {
   const { t } = useLang()
   return (
-    <section id="services" className="bg-white pb-20 md:pb-32">
+    <section id="services" className="mint py-24 md:py-36">
       <div className="wrap">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <h2 className="h-lg max-w-[11ch]">{t.services.title}</h2>

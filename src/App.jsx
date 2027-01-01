@@ -43,7 +43,7 @@ export function App() {
     document.documentElement.style.overflow = loading ? 'hidden' : ''
     if (loading || reducedMotion()) return
     // Smooth wheel scrolling and gliding menu links. Touch scrolling stays native.
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: { offset: -64 } })
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: true })
     return () => lenis.destroy()
   }, [loading])
 

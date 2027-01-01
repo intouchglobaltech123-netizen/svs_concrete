@@ -40,11 +40,6 @@ export function Quote({ values, setValues }) {
     if (errors[k]) setErrors({ ...errors, [k]: undefined })
   }
 
-  const pickTown = (location) => {
-    setValues((v) => ({ ...v, location }))
-    setErrors((e) => ({ ...e, location: undefined }))
-  }
-
   const submit = (e) => {
     e.preventDefault()
     const found = {}
@@ -69,64 +64,57 @@ export function Quote({ values, setValues }) {
   const err = (k) => errors[k] && q.errors[errors[k]]
 
   return (
-    <section id="quote" className="px-2.5">
-      <div className="rounded-[36px] bg-navy py-16 md:py-24">
-        <div className="wrap">
-          <div className="flex flex-wrap items-end justify-between gap-5 text-white">
-            <h2 className="h-lg max-w-[11ch]">{q.title}</h2>
-            <p className="max-w-[38ch] text-lg">{q.text}</p>
+    <section id="quote" className="one-screen mint-sky">
+      <div className="wrap">
+        <div className="flex flex-col justify-between gap-x-12 gap-y-3 md:flex-row md:items-end">
+          <h2 className="h-md md:flex-none">{q.title}</h2>
+          <p className="max-w-[40ch] text-[15px]">{q.text}</p>
+        </div>
+        <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
+          <div className="rounded-card bg-sky p-5 md:p-6">
+            {message ? (
+              <WhatsAppReady message={message} onEdit={() => setMessage(null)} />
+            ) : (
+              <form onSubmit={submit} noValidate className="compact grid gap-x-4 gap-y-3.5 sm:grid-cols-6">
+                <Field id="q-name" label={q.name} error={err('name')} className="sm:col-span-2">
+                  {(p) => <input {...p} type="text" autoComplete="name" value={values.name} onChange={set('name')} />}
+                </Field>
+                <Field id="q-phone" label={q.phone} error={err('phone')} className="sm:col-span-2">
+                  {(p) => <input {...p} type="tel" inputMode="tel" autoComplete="tel" value={values.phone} onChange={set('phone')} />}
+                </Field>
+                <Field id="q-date" label={q.date} error={err('date')} className="sm:col-span-2">
+                  {(p) => <input {...p} type="date" min={todayLocal()} value={values.date} onChange={set('date')} />}
+                </Field>
+                <Chips id="q-project" label={q.project} error={err('project')} options={Object.entries(q.projects)} value={values.project} onChange={set('project')} className="sm:col-span-4" />
+                <Field id="q-qty" label={q.qty} error={err('qty')} className="sm:col-span-2">
+                  {(p) => <input {...p} type="number" inputMode="decimal" min="0" step="any" value={values.qty} onChange={set('qty')} />}
+                </Field>
+                <Chips id="q-grade" label={q.grade} error={err('grade')} options={[...GRADES.map((g) => [g, g]), [UNSURE, q.unsure]]} value={values.grade} onChange={set('grade')} className="sm:col-span-6" />
+                <Field id="q-location" label={q.location} error={err('location')} className="sm:col-span-3">
+                  {(p) => (
+                    <>
+                      <input {...p} type="text" list="q-towns" autoComplete="off" value={values.location} onChange={set('location')} />
+                      <datalist id="q-towns">{content.en.area.towns.map((town) => <option key={town} value={town} />)}</datalist>
+                    </>
+                  )}
+                </Field>
+                <Field id="q-notes" label={q.notes} hint={q.optional} className="sm:col-span-3">
+                  {(p) => <input {...p} type="text" value={values.notes} onChange={set('notes')} />}
+                </Field>
+                <button type="submit" className="btn btn-red sm:col-span-6 sm:justify-self-start">
+                  <WhatsAppIcon />
+                  {q.submit}
+                </button>
+              </form>
+            )}
           </div>
-          <div className="mt-10 grid gap-4 md:mt-14 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-            <div className="rounded-card bg-white p-5 sm:p-8">
-              {message ? (
-                <WhatsAppReady message={message} onEdit={() => setMessage(null)} />
-              ) : (
-                <form onSubmit={submit} noValidate className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
-                  <Field id="q-name" label={q.name} error={err('name')}>
-                    {(p) => <input {...p} type="text" autoComplete="name" value={values.name} onChange={set('name')} />}
-                  </Field>
-                  <Field id="q-phone" label={q.phone} error={err('phone')}>
-                    {(p) => <input {...p} type="tel" inputMode="tel" autoComplete="tel" value={values.phone} onChange={set('phone')} />}
-                  </Field>
-                  <Chips id="q-project" label={q.project} error={err('project')} options={Object.entries(q.projects)} value={values.project} onChange={set('project')} className="sm:col-span-2" />
-                  <Chips id="q-grade" label={q.grade} error={err('grade')} options={[...GRADES.map((g) => [g, g]), [UNSURE, q.unsure]]} value={values.grade} onChange={set('grade')} className="sm:col-span-2" />
-                  <Field id="q-qty" label={q.qty} error={err('qty')}>
-                    {(p) => <input {...p} type="number" inputMode="decimal" min="0" step="any" value={values.qty} onChange={set('qty')} />}
-                  </Field>
-                  <Field id="q-date" label={q.date} error={err('date')}>
-                    {(p) => <input {...p} type="date" min={todayLocal()} value={values.date} onChange={set('date')} />}
-                  </Field>
-                  <div className="sm:col-span-2">
-                    <Field id="q-location" label={q.location} error={err('location')}>
-                      {(p) => <input {...p} type="text" autoComplete="street-address" value={values.location} onChange={set('location')} />}
-                    </Field>
-                    <div className="mt-2.5 flex flex-wrap gap-2">
-                      {t.area.towns.map((town, i) => (
-                        <button key={town} type="button" onClick={() => pickTown(content.en.area.towns[i])} className="min-h-11 rounded-full bg-concrete px-4 text-[15px] font-semibold transition-colors hover:bg-forest hover:text-white">
-                          {town}
-                        </button>
-                      ))}
-                    </div>
-                    <p className="mt-2.5 text-[15px]">{t.area.text}</p>
-                  </div>
-                  <Field id="q-notes" label={q.notes} hint={q.optional} className="sm:col-span-2">
-                    {(p) => <textarea {...p} rows="3" value={values.notes} onChange={set('notes')} />}
-                  </Field>
-                  <button type="submit" className="btn btn-red min-h-14! sm:col-span-2 sm:justify-self-start sm:px-8!">
-                    <WhatsAppIcon />
-                    {q.submit}
-                  </button>
-                </form>
-              )}
-            </div>
-            <SlabCalculator
-              onUse={(qty) => {
-                setValues((v) => ({ ...v, qty }))
-                setErrors((e) => ({ ...e, qty: undefined }))
-                setMessage(null)
-              }}
-            />
-          </div>
+          <SlabCalculator
+            onUse={(qty) => {
+              setValues((v) => ({ ...v, qty }))
+              setErrors((e) => ({ ...e, qty: undefined }))
+              setMessage(null)
+            }}
+          />
         </div>
       </div>
     </section>

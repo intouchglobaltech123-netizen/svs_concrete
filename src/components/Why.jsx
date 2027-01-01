@@ -7,8 +7,8 @@ const ICONS = [BadgeCheck, CalendarClock, PhoneCall, MapPinned, House, Handshake
 export function Why() {
   const { t } = useLang()
   return (
-    <section id="why" className="px-2.5">
-      <div className="rounded-[36px] bg-forest py-16 text-white md:py-24">
+    <section id="why">
+      <div className="bg-forest pt-26 pb-16 text-white md:pt-30 md:pb-28">
         <div className="wrap grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
             <div className="lg:sticky lg:top-20">

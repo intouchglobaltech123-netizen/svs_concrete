@@ -10,6 +10,18 @@ const LEAVE_MS = 1050
 const EASE = 'cubic-bezier(0.76, 0, 0.18, 1)'
 
 // Stages: pour (the mould fills) -> set (concrete turns into the brand colours) -> leave (logo flies to the menu).
+// The end of the lorry's chute, with wet concrete running down it.
+function Chute() {
+  return (
+    <svg viewBox="0 0 220 130" className="loader-chute" aria-hidden="true">
+      <path d="M-10 -8L182 84Q196 92 190 106L176 126Q168 130 158 124L-10 40Z" fill="#c9800c" />
+      <path d="M-10 -8L182 84Q196 92 190 106L-10 10Z" fill="#f6b132" />
+      <path d="M-10 2L176 91Q186 97 181 107L-10 16Z" fill="#a7a8a3" />
+      <path d="M40 24L58 78M104 55L120 108" stroke="#9a5f06" strokeWidth="6" />
+    </svg>
+  )
+}
+
 export function LoadingScreen({ onOpen, onDone }) {
   const { t } = useLang()
   const [stage, setStage] = useState('pour')
@@ -18,6 +30,7 @@ export function LoadingScreen({ onOpen, onDone }) {
   const percent = useRef(null)
   const truck = useRef(null)
   const line = useRef(null)
+  const status = useRef(null)
   const progress = useRef(0)
   const skipped = useRef(false)
 
@@ -34,6 +47,8 @@ export function LoadingScreen({ onOpen, onDone }) {
       percent.current.textContent = Math.round(p * 100)
       truck.current.style.transform = `translateX(${p * 100}%)`
       line.current.style.transform = `scaleX(${p})`
+      const step = p < 0.12 ? 0 : p < 1 ? 1 : 2
+      ;[...status.current.children].forEach((el, i) => el.classList.toggle('is-on', i === step))
     }, []),
     onFull: useCallback(() => setStage('set'), []),
   })
@@ -71,7 +86,7 @@ export function LoadingScreen({ onOpen, onDone }) {
             <small>%</small>
           </p>
           <div className="loader-road">
-            <div className="loader-truck"><div ref={truck}><MiniTruck rolling tone="light" className="w-[104px] md:w-[140px]" /></div></div>
+            <div className="loader-truck"><div ref={truck}><MiniTruck rolling className="w-[104px] md:w-[140px]" /></div></div>
             <div className="loader-track"><div ref={line} /></div>
           </div>
         </div>
@@ -79,7 +94,11 @@ export function LoadingScreen({ onOpen, onDone }) {
       <div className="loader-stage">
         <PouringLogo ref={logo} set={stage !== 'pour'} className="loader-logo" />
         <p className="loader-name wordmark" aria-hidden="true">SVS READY MIX CONCRETE</p>
+        <p ref={status} className="loader-status" aria-hidden="true">
+          {t.loadingSteps.map((word, i) => <span key={word} className={i ? '' : 'is-on'}>{word}</span>)}
+        </p>
       </div>
+      <Chute />
     </div>
   )
 }
