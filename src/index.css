@@ -243,9 +243,9 @@ html[lang='ta'] .stack-card h3 { line-height: 1.18; letter-spacing: -0.02em; }
 [data-stage='leave'] .loader-letters { fill: #fff; transition: fill 0.2s 0.66s; }
 [data-stage='leave'] .loader-name { opacity: 0; transform: translateY(-14px); }
 /* The lorry's chute, tipping concrete into the mould */
-.loader-chute { position: absolute; z-index: 1; left: 50%; top: 0; width: clamp(150px, 19svh, 210px); transform: translate(-79%, -16%); transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1); animation: chute-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.loader-chute { position: absolute; z-index: 1; left: 50%; top: 0; width: clamp(150px, 19svh, 210px); transform: translate(calc(-84% + var(--sway, 0px)), -2%); animation: chute-in 0.5s cubic-bezier(0.2, 0.8, 0.3, 1); }
 @keyframes chute-in { from { transform: translate(-120%, -80%); } }
-.loader:not([data-stage='pour']) .loader-chute { transform: translate(-120%, -110%); }
+.loader:not([data-stage='pour']) .loader-chute { transform: translate(-130%, -120%); transition: transform 0.6s cubic-bezier(0.5, 0, 0.3, 1); }
 .loader-status { display: grid; margin-top: 14px; font-size: 16px; font-weight: 500; }
 .loader-status span { grid-area: 1 / 1; text-align: center; opacity: 0; transform: translateY(8px); transition: opacity 0.3s, transform 0.3s; }
 .loader-status span.is-on { opacity: 1; transform: none; }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LOGO_VIEWBOX } from '../Logo'
 import { MiniTruck } from '../MiniTruck'
 import { PouringLogo } from './PouringLogo'
 import { usePour } from './usePour'
@@ -9,11 +10,10 @@ const SET_MS = 720
 const LEAVE_MS = 1050
 const EASE = 'cubic-bezier(0.76, 0, 0.18, 1)'
 
-// Stages: pour (the mould fills) -> set (concrete turns into the brand colours) -> leave (logo flies to the menu).
 // The end of the lorry's chute, with wet concrete running down it.
-function Chute() {
+function Chute({ ref }) {
   return (
-    <svg viewBox="0 0 220 130" className="loader-chute" aria-hidden="true">
+    <svg ref={ref} viewBox="0 0 220 130" className="loader-chute" aria-hidden="true">
       <path d="M-10 -8L182 84Q196 92 190 106L176 126Q168 130 158 124L-10 40Z" fill="#c9800c" />
       <path d="M-10 -8L182 84Q196 92 190 106L-10 10Z" fill="#f6b132" />
       <path d="M-10 2L176 91Q186 97 181 107L-10 16Z" fill="#a7a8a3" />
@@ -22,6 +22,7 @@ function Chute() {
   )
 }
 
+// Stages: pour (the mould fills) -> set (concrete turns into the brand colours) -> leave (logo flies to the menu).
 export function LoadingScreen({ onOpen, onDone }) {
   const { t } = useLang()
   const [stage, setStage] = useState('pour')
@@ -31,6 +32,7 @@ export function LoadingScreen({ onOpen, onDone }) {
   const truck = useRef(null)
   const line = useRef(null)
   const status = useRef(null)
+  const chute = useRef(null)
   const progress = useRef(0)
   const skipped = useRef(false)
 
@@ -42,7 +44,11 @@ export function LoadingScreen({ onOpen, onDone }) {
     progress,
     skipped,
     onFrame: useCallback((frame) => {
-      logo.current.draw(frame)
+      // The chute sways with the stream, which leaves from its lip (41% of the chute's width from the top of the screen).
+      const box = logo.current.element().getBoundingClientRect()
+      const unit = LOGO_VIEWBOX[2] / box.width
+      chute.current.style.setProperty('--sway', `${((frame.nozzleAt(frame.time) - 0.5) * box.width).toFixed(1)}px`)
+      logo.current.draw({ ...frame, top: LOGO_VIEWBOX[1] + (chute.current.clientWidth * 0.38 - box.top) * unit })
       const p = Math.min(1, frame.level)
       percent.current.textContent = Math.round(p * 100)
       truck.current.style.transform = `translateX(${p * 100}%)`
@@ -59,7 +65,7 @@ export function LoadingScreen({ onOpen, onDone }) {
     return () => clearTimeout(timer)
   }, [stage])
 
-  // The logo travels to its place in the menu while the navy sheet lifts.
+  // The logo travels to its place in the menu while the pastel sheet lifts.
   useEffect(() => {
     if (stage !== 'leave') return
     onOpen()
@@ -98,7 +104,7 @@ export function LoadingScreen({ onOpen, onDone }) {
           {t.loadingSteps.map((word, i) => <span key={word} className={i ? '' : 'is-on'}>{word}</span>)}
         </p>
       </div>
-      <Chute />
+      <Chute ref={chute} />
     </div>
   )
 }

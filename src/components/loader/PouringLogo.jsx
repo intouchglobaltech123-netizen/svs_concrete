@@ -5,7 +5,7 @@ import { COLUMNS } from './usePour'
 
 const [X, Y, W, H] = LOGO_VIEWBOX
 const ALL = [...LOGO_PATHS.arcs, ...LOGO_PATHS.s, ...LOGO_PATHS.v]
-const TOP = Y - 2400 // far enough above the logo to leave the screen
+const TOP = Y - 2400 // far above the screen; the visible stream starts at the chute's lip
 const RIM = 132 // where the stream drops behind the top arc
 
 const surfacePath = (heights, time) => {
@@ -18,15 +18,17 @@ const surfacePath = (heights, time) => {
   return d
 }
 
-const streamPath = (time, flow, nozzleAt, bottom) => {
-  const end = TOP + (bottom - TOP) * flow
+// The stream curves off the chute's lip at `top` and falls to `bottom`.
+const streamPath = (time, flow, nozzleAt, top, bottom) => {
+  const end = top + (bottom - top) * flow
   const left = []
   const right = []
   for (let k = 0; k <= 70; k++) {
     const u = k / 70
-    const y = TOP + (end - TOP) * u
-    const fall = (y - TOP) / (bottom - TOP)
-    const x = X + nozzleAt(time - fall * 0.16) * W + Math.sin(y * 0.0062 - time * 10) * 5
+    const y = top + (end - top) * u
+    const fall = (y - top) / (bottom - top)
+    const bend = Math.max(0, 1 - (y - top) / 90) ** 2
+    const x = X + nozzleAt(time - fall * 0.16) * W + Math.sin(y * 0.0062 - time * 10) * 5 * (1 - bend) - bend * 46
     const r = 46 - 15 * fall + 4.5 * Math.sin(y * 0.021 - time * 21) + 2.6 * Math.sin(y * 0.057 - time * 34)
     const tip = flow < 1 ? Math.min(1, (1 - u) * 9 + 0.12) : 1
     left.push(`${(x - r * tip).toFixed(1)} ${y.toFixed(1)}`)
@@ -47,14 +49,14 @@ export function PouringLogo({ ref, set, className }) {
 
   useImperativeHandle(ref, () => ({
     element: () => svg.current,
-    draw({ time, heights, nozzleAt, flow }) {
+    draw({ time, heights, nozzleAt, flow, top }) {
       const line = surfacePath(heights, time)
       const mass = `${line}V${Y + H + 40}H${X}Z`
       body.current.setAttribute('d', mass)
       tone.current.setAttribute('d', mass)
       shine.current.setAttribute('d', line)
       const level = heights[Math.round(nozzleAt(time) * (COLUMNS - 1))]
-      const d = flow > 0 ? streamPath(time, flow, nozzleAt, Y + H - Math.min(1, level) * H + 8) : ''
+      const d = flow > 0 ? streamPath(time, flow, nozzleAt, top, Y + H - Math.min(1, level) * H + 8) : ''
       stream.current.forEach((el) => el?.setAttribute('d', d))
       texture.current.setAttribute('patternTransform', `translate(0 ${(time * 2300) % 300})`)
     },
