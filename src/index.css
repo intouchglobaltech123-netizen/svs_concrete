@@ -62,7 +62,7 @@
   .h-lg { font-size: clamp(36px, 4.7vw, 76px); }
   html[lang='ta'] .h-xl { font-size: clamp(32px, 5vw, 80px); }
   html[lang='ta'] .h-md { font-size: clamp(27px, 2.9vw, 44px); }
-  html[lang='ta'] .h-lg { font-size: clamp(30px, 3.5vw, 54px); }
+  html[lang='ta'] .h-lg { font-size: clamp(min(30px, 7.8vw), 3.5vw, 54px); }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 50px; padding: 6px 24px;
     font-weight: 600; font-size: 16.5px; line-height: 1.2; border-radius: 999px; transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
@@ -216,26 +216,19 @@ html[lang='ta'] .hero-copy h1 { font-size: clamp(25px, 2.5vw, 48px); }
   .one-screen { display: grid; align-content: center; min-height: 100svh; padding-block: clamp(84px, 11svh, 110px) clamp(28px, 5svh, 64px); }
 }
 
-/* Build your next project: a concrete frame, widest at the foundation */
-.tower { display: grid; justify-items: center; color: #fff; }
-.floor { opacity: 0; transform: translateY(-70px); transition: transform 0.55s cubic-bezier(0.5, 0, 0.6, 1.25), opacity 0.25s; }
-.floor.is-set { opacity: 1; transform: none; }
-.slab { position: relative; width: 100%; padding: 0.2em 0.3em 0.26em; border-radius: 14px; text-align: center; font-weight: 600; font-size: clamp(33px, min(9.4svh, 6vw), 104px); line-height: 1.06; letter-spacing: -0.045em; box-shadow: inset 0 -7px 0 rgb(16 27 53 / 0.16); }
-html[lang='ta'] .slab { font-size: clamp(22px, min(6.2svh, 3.9vw), 68px); line-height: 1.35; letter-spacing: -0.02em; }
-.slab-top { width: 76%; margin-top: 34px; background: var(--color-blue); }
-/* Steel left standing for the next floor */
-.slab-top::before { content: ''; position: absolute; inset: -30px 22px 100%; --rod: #b06a3c; background: linear-gradient(90deg, var(--rod) 3px, transparent 3px 14px, var(--rod) 14px 17px, transparent 17px 28px, var(--rod) 28px 31px, transparent 31px 42px, var(--rod) 42px 45px, transparent 45px) 0 0 / calc((100% - 45px) / 3) 100%; }
-.slab-middle { width: 88%; background: var(--color-forest); }
-.slab-base { background: linear-gradient(100deg, #07583f, #15507d); }
-.storey { display: grid; gap: 16px; padding-inline: 16px; background: linear-gradient(90deg, #a9bfcd, #c3d4de); }
-.storey-top { width: 70%; grid-template-columns: 1fr 1.25fr 1fr; height: clamp(96px, 17svh, 200px); }
-.storey-base { width: 82%; grid-template-columns: 1.1fr 1fr 1fr; min-height: clamp(130px, 19svh, 220px); }
-.bay { position: relative; overflow: hidden; }
-.bay-open { display: flex; flex-wrap: wrap; align-content: center; align-items: center; justify-content: center; gap: 10px; padding: 16px; color: var(--color-navy); background: var(--color-mint); }
-@media (min-width: 1024px) and (max-width: 1239px) { .storey-base { grid-template-columns: 1fr 1.2fr; } .bay-lorry { display: none; } }
-@media (max-width: 1023px) {
-  .bay-lorry { display: none; }
-  .slab-top { width: 90%; } .slab-middle { width: 95%; } .storey-top { width: 84%; gap: 9px; padding-inline: 9px; } .storey-base { width: 90%; grid-template-columns: 1fr; gap: 0; padding-inline: 9px; }
+/* Build your next project: the lorry stands out above a rounded banner */
+.next { position: relative; display: grid; color: #fff; }
+.next-panel { position: absolute; inset: 0; border-radius: 40px; background: radial-gradient(60% 90% at 74% 62%, rgb(125 196 186 / 0.6), transparent 70%), linear-gradient(105deg, #07583f 18%, #0c6067 58%, #1a5f92); }
+.next-copy { position: relative; z-index: 1; padding: 40px 26px 0; }
+.next-title { max-width: 11ch; text-wrap: wrap; font-size: clamp(36px, 4.5vw, 88px); line-height: 1.02; letter-spacing: -0.045em; }
+html[lang='ta'] .next-title { max-width: 14ch; font-size: clamp(28px, 2.9vw, 54px); line-height: 1.28; letter-spacing: -0.02em; }
+.next-lorry { position: relative; margin: 10px -14px 0 4px; padding-bottom: 14px; pointer-events: none; }
+.next-lorry img { display: block; width: 100%; height: auto; }
+@media (min-width: 1180px) {
+  .next { align-items: center; min-height: min(70svh, 720px); margin-top: clamp(20px, 5svh, 60px); }
+  .next-copy { width: 43%; padding: clamp(36px, 5svh, 64px) 0 clamp(36px, 5svh, 64px) clamp(36px, 4vw, 84px); }
+  .next-copy .btn { padding-inline: 20px; }
+  .next-lorry { position: absolute; right: -3.4%; bottom: 3%; width: 60%; margin: 0; padding: 0; }
 }
 
 /* Footer: the roadside */

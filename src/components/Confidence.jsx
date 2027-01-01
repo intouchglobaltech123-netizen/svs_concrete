@@ -1,5 +1,5 @@
 import { Download } from 'lucide-react'
-import { Tower } from './Tower'
+import { NextProject } from './NextProject'
 import { WhatsAppIcon } from './WhatsAppIcon'
 import { company, waLink } from '../data/company'
 import { useLang } from '../lib/hooks'
@@ -14,8 +14,8 @@ export function Confidence() {
     </a>
   )
   return (
-    <section id="projects" className="sky pb-24 md:pb-32">
-      <div className="one-screen"><div className="wrap"><Tower /></div></div>
+    <section id="projects" className="sky overflow-x-clip pt-28 pb-24 md:pb-32">
+      <div className="wrap"><NextProject /></div>
       {company.testimonials.length > 0 && (
         <div className="wrap grid gap-8 pt-14 md:grid-cols-2">
           {company.testimonials.map((item) => (
