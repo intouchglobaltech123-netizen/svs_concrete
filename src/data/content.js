@@ -125,6 +125,7 @@ const en = {
   },
   confidence: {
     title: 'Build your next project with confidence',
+    lines: ['Build your next', 'project with', 'confidence'],
     text: 'Tell us the grade, the quantity and the date. Shankar or Sridhar will take it from there.',
     photoTitle: 'Built with SVS concrete?',
     photoText: 'Send us a photograph of your finished work and a few words. With your permission, we will show it here.',
@@ -284,6 +285,7 @@ const ta = {
   },
   confidence: {
     title: 'உங்கள் அடுத்த கட்டுமானத்தை நம்பிக்கையுடன் தொடங்குங்கள்',
+    lines: ['உங்கள் அடுத்த', 'கட்டுமானத்தை', 'நம்பிக்கையுடன் தொடங்குங்கள்'],
     text: 'கிரேடு, அளவு, தேதி ஆகியவற்றைச் சொல்லுங்கள். சங்கர் அல்லது ஸ்ரீதர் உங்களுடன் பேசுவார்.',
     photoTitle: 'SVS கான்கிரீட்டில் கட்டினீர்களா?',
     photoText: 'முடிந்த பணியின் புகைப்படத்தையும் சில வார்த்தைகளையும் அனுப்புங்கள். உங்கள் அனுமதியுடன் இங்கே காட்டுவோம்.',

@@ -71,11 +71,11 @@ export function Quote({ values, setValues }) {
           <p className="max-w-[40ch] text-[15px]">{q.text}</p>
         </div>
         <div className="mt-5 grid gap-3 lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
-          <div className="rounded-card bg-sky p-5 md:p-6">
+          <div className="rounded-card bg-sky p-5 md:p-[clamp(22px,3.2svh,36px)]">
             {message ? (
               <WhatsAppReady message={message} onEdit={() => setMessage(null)} />
             ) : (
-              <form onSubmit={submit} noValidate className="compact grid gap-x-4 gap-y-3.5 sm:grid-cols-6">
+              <form onSubmit={submit} noValidate className="compact roomy grid gap-x-4 sm:grid-cols-6">
                 <Field id="q-name" label={q.name} error={err('name')} className="sm:col-span-2">
                   {(p) => <input {...p} type="text" autoComplete="name" value={values.name} onChange={set('name')} />}
                 </Field>

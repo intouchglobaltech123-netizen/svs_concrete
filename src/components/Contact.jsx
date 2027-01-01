@@ -102,7 +102,7 @@ export function Contact() {
                 <li key={person.tel} className="person">
                   <a href={`tel:${person.tel}`} className="min-w-0 flex-1" aria-label={`${c.call} ${name}, ${person.phone}`}>
                     <span className="block text-[15px] text-white/85">{name}</span>
-                    <span className="block text-[clamp(22px,2.2vw,31px)] leading-tight font-semibold tracking-[-0.035em] whitespace-nowrap">{person.phone}</span>
+                    <span className="person-number block leading-tight font-semibold tracking-[-0.035em] whitespace-nowrap">{person.phone}</span>
                   </a>
                   <a href={`tel:${person.tel}`} aria-label={`${c.call} ${name}`} className="round bg-white text-navy hover:bg-sky"><Phone className="size-5" aria-hidden="true" /></a>
                   <a href={`https://wa.me/${person.tel.slice(1)}`} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${name}`} className="round bg-[#128040] text-white hover:bg-[#0e6a35]"><WhatsAppIcon className="size-6" /></a>

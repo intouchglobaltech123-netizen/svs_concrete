@@ -19,9 +19,9 @@ export function SlabCalculator({ onUse }) {
   }
 
   return (
-    <div className="flex h-full flex-col rounded-card bg-forest p-5 text-white md:p-6">
+    <div className="flex h-full flex-col rounded-card bg-forest p-5 text-white md:p-[clamp(22px,3.2svh,36px)]">
       <h3 className="text-[20px] leading-tight">{c.title}</h3>
-      <div className="mt-3">
+      <div className="mt-3 flex flex-1 flex-col justify-evenly">
         {Object.entries(RANGES).map(([k, [lo, hi, step]]) => {
           const v = parseFloat(size[k]) || lo
           return (

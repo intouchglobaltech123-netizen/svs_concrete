@@ -55,7 +55,7 @@ export function Header() {
 
   const language = (
     <div className="nav-lang" role="group" aria-label="Language / மொழி">
-      {[['en', 'EN', 'English'], ['ta', 'த', 'தமிழ்']].map(([id, label, name]) => (
+      {[['en', 'EN', 'English'], ['ta', 'தமிழ்', 'தமிழ்']].map(([id, label, name]) => (
         <button key={id} type="button" lang={id} aria-label={name} aria-pressed={lang === id} onClick={() => setLang(id)}>
           {label}
         </button>
@@ -66,15 +66,15 @@ export function Header() {
   return (
     <header className="nav">
       <div className="nav-bar">
-        <a href="#home" aria-label="SVS Ready Mix Concrete" className="flex items-center gap-3">
-          <LogoMark id="nav-logo" tone="light" className="h-9 w-auto" />
+        <a href="#home" aria-label="SVS Ready Mix Concrete" className="nav-pill nav-logo">
+          <LogoMark id="nav-logo" tone="light" className="h-8 w-auto" />
           <span className="nav-name wordmark">
             SVS READY MIX
             <br />
             CONCRETE
           </span>
         </a>
-        <nav aria-label={t.menu} className="hidden lg:block">
+        <nav aria-label={t.menu} className="nav-pill nav-pages">
           <ul ref={list} className="relative flex">
             <li ref={marker} className="nav-marker" aria-hidden="true" />
             {LINKS.map((id) => (
@@ -86,12 +86,12 @@ export function Header() {
             ))}
           </ul>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="nav-pill nav-actions">
           {language}
           <a href="#quote" className="nav-quote">{t.quoteShort}</a>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full bg-white text-navy lg:hidden"
+            className="grid size-10 place-items-center rounded-full bg-white text-navy lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? t.close : t.menu}

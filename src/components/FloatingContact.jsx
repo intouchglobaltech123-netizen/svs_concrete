@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Phone } from 'lucide-react'
 import { WhatsAppIcon } from './WhatsAppIcon'
 import { company, waLink } from '../data/company'
@@ -5,8 +6,17 @@ import { useLang } from '../lib/hooks'
 
 export function FloatingContact({ greeting }) {
   const { t } = useLang()
+  const [atFooter, setAtFooter] = useState(false)
+
+  // The footer has its own call and WhatsApp links, so the buttons step aside there.
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setAtFooter(e.isIntersecting))
+    io.observe(document.getElementById('site-footer'))
+    return () => io.disconnect()
+  }, [])
+
   return (
-    <div className="floating fixed right-3 bottom-3 z-40 grid gap-2 transition-opacity md:right-6 md:bottom-6 ">
+    <div inert={atFooter} className={`floating fixed right-3 bottom-3 z-40 grid gap-2 transition-[opacity,transform] duration-300 md:right-6 md:bottom-6 ${atFooter ? 'translate-y-6 opacity-0' : ''}`}>
       <a
         href={`tel:${company.contacts[0].tel}`}
         aria-label={t.floating.call}
